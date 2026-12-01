@@ -87,6 +87,10 @@ To follow `a + b` from Python to the kernel:
    per ISA and registered with `REGISTER_DISPATCH`; the loops it runs are in
    `ops/cpu/loops.h`.
 
+What happens at run time on that path, with the threads, the loops and the
+vector registers, is drawn in
+[One `a + b`, all the way down](https://blog.pgmesa.com/posts/cpu-kernels/#8-one-a--b-all-the-way-down).
+
 ## Examples
 
 Each example runs the same code with Raxis or with PyTorch (`--backend raxis`
