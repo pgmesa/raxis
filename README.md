@@ -16,9 +16,10 @@ distilled from the PyTorch source: it keeps the techniques that make ATen fast
 (TensorIterator, vectorized kernels with runtime CPU dispatch, BLAS/MKL)
 without the breadth and indirection that make the original hard to read.
 
-The goal is a codebase that someone curious about how PyTorch works inside can
-read end to end, while running at PyTorch speed on CPU and close to it on
-NVIDIA GPUs (without cuDNN).
+I started it to understand how PyTorch works inside, rebuilding each piece from
+its source. Then the goal became a codebase that anyone curious about the same
+thing can read end to end, while running at PyTorch speed on CPU and close to it
+on NVIDIA GPUs (without cuDNN).
 
 Along the way I wrote [Rebuilding PyTorch](https://blog.pgmesa.com/series/rebuilding-pytorch/),
 a series of articles on my blog about the ideas that make PyTorch, and Raxis,
