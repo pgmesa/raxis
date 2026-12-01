@@ -57,6 +57,36 @@ pulls the raxis of its version and NVIDIA's cuBLAS wheel; the CUDA runtime is
 linked in, so only the driver is needed. `import raxis` loads it, and
 `raxis.cuda.is_available()` tells whether there is a GPU to use.
 
+## Inside
+
+| Path | What it holds |
+|---|---|
+| `libraxis/raxis/tensor` | TensorImpl and storage, views and strides, type promotion, TensorIterator |
+| `libraxis/raxis/ops` | Operators and their CPU kernels, compiled once per ISA (AVX2, AVX512, NEON) and picked at runtime |
+| `libraxis/raxis/ops/cuda` | The CUDA kernels: elementwise loops, reductions, attention, convolutions, sort, indexing |
+| `libraxis/raxis/cuda` | CUDA runtime: streams and events, caching allocator, pinned host memory, cuBLAS handles |
+| `libraxis/raxis/autograd` | Graph, engine and backward functions |
+| `libraxis/bindings` | pybind11 module `raxis._C` |
+| `raxis/` | Python package: `nn`, `optim`, `cuda`, `autograd.graph`, tensor printing |
+| `plugins/cuda` | The `raxis-cuda12` / `raxis-cuda13` packages |
+
+Much of the code comes from PyTorch, and many places carry a `// From: aten/src/ATen/...` comment pointing
+to the original.
+
+To follow `a + b` from Python to the kernel:
+
+1. `libraxis/bindings/raxis_bindings.cpp`: `__add__` is bound to
+   `Tensor::add`, which calls `raxis::add`.
+2. `libraxis/raxis/autograd/functions/binary_wrappers.cpp`: the wrapper
+   records `AddBackward0` when a gradient is needed.
+3. `libraxis/raxis/ops/binary_ops.cpp`: the operator builds a `TensorIterator`
+   and calls `add_stub` on the tensor's device.
+4. `libraxis/raxis/tensor/tensor_iterator.cpp`: broadcasting, type promotion,
+   the loop order and the dimensions merged into one.
+5. `libraxis/raxis/ops/cpu/binary_ops_kernel.cpp`: `add_kernel`, compiled once
+   per ISA and registered with `REGISTER_DISPATCH`; the loops it runs are in
+   `ops/cpu/loops.h`.
+
 ## Examples
 
 Each example runs the same code with Raxis or with PyTorch (`--backend raxis`
@@ -198,22 +228,6 @@ The notebooks reach the same accuracy with every library (MNIST: ~97.6% val
 with the MLP, ~98.6% with the CNN). Most of PyTorch's time in the CNN is Dropout:
 its CPU random numbers come from a serial mt19937, Raxis draws them from
 Philox in parallel, the generator PyTorch itself uses on CUDA.
-
-## Inside
-
-| Path | What it holds |
-|---|---|
-| `libraxis/raxis/tensor` | TensorImpl and storage, views and strides, type promotion, TensorIterator |
-| `libraxis/raxis/ops` | Operators and their CPU kernels, compiled once per ISA (AVX2, AVX512, NEON) and picked at runtime |
-| `libraxis/raxis/ops/cuda` | The CUDA kernels: elementwise loops, reductions, attention, convolutions, sort, indexing |
-| `libraxis/raxis/cuda` | CUDA runtime: streams and events, caching allocator, pinned host memory, cuBLAS handles |
-| `libraxis/raxis/autograd` | Graph, engine and backward functions |
-| `libraxis/bindings` | pybind11 module `raxis._C` |
-| `raxis/` | Python package: `nn`, `optim`, `cuda`, `autograd.graph`, tensor printing |
-| `plugins/cuda` | The `raxis-cuda12` / `raxis-cuda13` packages |
-
-Much of the code comes from PyTorch, and many places carry a `// From: aten/src/ATen/...` comment pointing
-to the original.
 
 ## Build from source
 
