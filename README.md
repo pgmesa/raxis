@@ -25,7 +25,9 @@ Along the way I wrote [Rebuilding PyTorch](https://blog.pgmesa.com/series/rebuil
 a series of articles on my blog about the ideas that make PyTorch, and Raxis,
 fast and flexible: what a tensor is, iterating n dimensions, TensorIterator,
 SIMD kernels, reductions and threads, autograd and the GPU. Each one puts the
-PyTorch and Raxis code side by side, with numbers measured on both.
+PyTorch and Raxis code side by side, with numbers measured on both. The series
+intro also tells [how Raxis was built](https://blog.pgmesa.com/posts/why-rebuild-pytorch/#a-note-on-time-and-on-the-tools),
+and where AI tools helped.
 
 > **Status: alpha.** CPU and CUDA. Tensors with views and broadcasting, type
 > promotion, elementwise ops, reductions, matmul, autograd, and an `nn`/`optim`
